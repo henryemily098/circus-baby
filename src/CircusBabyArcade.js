@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import TouchControls from './TouchControls';
+import isMobile from './isMobile';
 import CircusBabyMinigames from './game/Minigames';
 import banner from './assets/menu/banner.jpg';
 import icon from './assets/menu/icon.png';
+
+const MOBILE = isMobile();
 
 const LANGUAGES = {
   en: {
@@ -12,6 +16,7 @@ const LANGUAGES = {
     back: 'BACK',
     menu: 'MAIN MENU',
     win: 'LEVEL COMPLETE',
+    touchControls: '◀ ▶ : MOVE | ▲ : JUMP | ● : THROW CUPCAKE',
     controls: '[A][D] / [←][→] : MOVE | [W] / [↑] / [SHIFT] : JUMP | [/] : THROW CUPCAKE',
     booting: 'INITIALIZING_CIRCUS_BABY_MATRIX...',
     syncText: 'Asset loader',
@@ -26,6 +31,7 @@ const LANGUAGES = {
     back: 'KEMBALI',
     menu: 'MENU UTAMA',
     win: 'LEVEL SELESAI',
+    touchControls: '◀ ▶ : BERGERAK | ▲ : LOMPAT | ● : LEMPAR CUPCAKE',
     controls: '[A][D] / [←][→] : BERGERAK | [W] / [↑] / [SHIFT] : LOMPAT | [/] : LEMPAR CUPCAKE',
     booting: 'MENGINISIALISASI_MATRIKS_CIRCUS_BABY...',
     syncText: 'Pemuat aset',
@@ -103,7 +109,11 @@ export default function CircusBabyArcade() {
         <div className="scanline-full" />
         <canvas ref={canvasRef} width={1920} height={1080} className="game-canvas" />
         <CircusBabyMinigames canvasRef={canvasRef} onGameOver={handleGameOver} onLevelComplete={handleWin} />
-        <div className="esc-hint">PRESS [ESC] TO QUIT SIMULATION</div>
+        {MOBILE ? (
+          <TouchControls onExit={() => setGameState('MENU')} />
+        ) : (
+          <div className="esc-hint">PRESS [ESC] TO QUIT SIMULATION</div>
+        )}
       </div>
     );
   }
@@ -134,7 +144,7 @@ export default function CircusBabyArcade() {
         {gameState === 'HOWTO' && (
           <>
             <p>{t.description}</p>
-            <ul>{t.controls.split(' | ').map((c) => <li key={c}>{c}</li>)}</ul>
+            <ul>{(MOBILE ? t.touchControls : t.controls).split(' | ').map((c) => <li key={c}>{c}</li>)}</ul>
             <button onClick={() => setGameState('MENU')}>{t.back}</button>
           </>
         )}
